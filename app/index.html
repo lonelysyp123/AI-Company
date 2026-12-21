@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>虚拟公司 · 办公室</title>
+<script>
+  // 首屏就定主题，避免暗色用户先看到一片白闪；判定规则与 app.js 一致
+  (function () {
+    try {
+      var saved = localStorage.getItem('vc-theme');
+      var dark = saved === 'dark'
+        || (saved !== 'light' && window.matchMedia
+          && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    } catch (err) {
+      document.documentElement.dataset.theme = 'light';
+    }
+  })();
+</script>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- 7 个自绘头像（T-24 效果图）：圆角底色 + 半身，靠发型/配饰区分角色 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="av-user" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="18" fill="#E8833A"/>
+      <path d="M9 64c0-12 10-19 23-19s23 7 23 19z" fill="#27304A"/>
+      <path d="M26 46l6 9 6-9z" fill="#fff"/>
+      <path d="M30.6 49.5h2.8l1 8h-4.8z" fill="#E8833A"/>
+      <rect x="27" y="38" width="10" height="9" rx="4" fill="#E3B08A"/>
+      <circle cx="32" cy="28" r="13" fill="#F7D3B5"/>
+      <path d="M19 28c0-8.5 6-14 13-14s13 5.5 13 14c-3-3.5-7-5.5-13-5.5s-10 2-13 5.5z" fill="#3A2A20"/>
+      <path d="M24 14.5l2.6 3.6 5.4-6 5.4 6 2.6-3.6v6.5H24z" fill="#FFD166"/>
+      <circle cx="27" cy="30" r="1.7" fill="#2B2B33"/>
+      <circle cx="37" cy="30" r="1.7" fill="#2B2B33"/>
+      <path d="M28 35.5q4 3 8 0" stroke="#2B2B33" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="av-cto" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="18" fill="#7C5CFF"/>
+      <path d="M9 64c0-12 10-19 23-19s23 7 23 19z" fill="#3B2F8F"/>
+      <path d="M25 46q7 7 14 0" stroke="#fff" stroke-width="2" fill="none" opacity=".45"/>
+      <rect x="27" y="38" width="10" height="9" rx="4" fill="#C98F68"/>
+      <circle cx="32" cy="28" r="13" fill="#EDBE98"/>
+      <path d="M19 28c0-8.5 6-14 13-14s13 5.5 13 14c-2-3-6-5-11-5-3 0-6 1-8 3-2-1-4 0-7 2z" fill="#2B2B33"/>
+      <circle cx="26.5" cy="30" r="4.2" fill="none" stroke="#1F2329" stroke-width="1.6"/>
+      <circle cx="37.5" cy="30" r="4.2" fill="none" stroke="#1F2329" stroke-width="1.6"/>
+      <path d="M30.7 30h2.6" stroke="#1F2329" stroke-width="1.6"/>
+      <circle cx="26.5" cy="30" r="1.4" fill="#2B2B33"/>
+      <circle cx="37.5" cy="30" r="1.4" fill="#2B2B33"/>
+      <path d="M28.5 36q3.5 2.4 7 0" stroke="#2B2B33" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="av-pm" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="18" fill="#F5A623"/>
+      <circle cx="32" cy="27" r="16" fill="#5B3A29"/>
+      <rect x="16" y="27" width="32" height="17" rx="7" fill="#5B3A29"/>
+      <path d="M9 64c0-12 10-19 23-19s23 7 23 19z" fill="#fff"/>
+      <path d="M27 45l5 7 5-7z" fill="#F5A623"/>
+      <rect x="27" y="38" width="10" height="9" rx="4" fill="#E3B08A"/>
+      <circle cx="32" cy="28" r="13" fill="#F7D3B5"/>
+      <path d="M19 28c0-8.5 6-14 13-14s13 5.5 13 14c-2-4-6-6-10-6-2 2-5 3-9 3-3 0-5 1-7 3z" fill="#5B3A29"/>
+      <circle cx="27" cy="30" r="1.7" fill="#2B2B33"/>
+      <circle cx="37" cy="30" r="1.7" fill="#2B2B33"/>
+      <path d="M28 35.5q4 3 8 0" stroke="#2B2B33" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="av-backend" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="18" fill="#2D7FF9"/>
+      <path d="M9 64c0-12 10-19 23-19s23 7 23 19z" fill="#1E3A8A"/>
+      <rect x="27" y="38" width="10" height="9" rx="4" fill="#B97F58"/>
+      <circle cx="32" cy="28" r="13" fill="#D9A27A"/>
+      <path d="M19 28c0-8.5 6-14 13-14s13 5.5 13 14c-3-3.5-7-5.5-13-5.5s-10 2-13 5.5z" fill="#1F2937"/>
+      <path d="M17.5 29a14.5 14.5 0 0 1 29 0" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+      <rect x="14" y="26" width="7" height="11" rx="3.5" fill="#111827"/>
+      <rect x="43" y="26" width="7" height="11" rx="3.5" fill="#111827"/>
+      <circle cx="27" cy="30.5" r="1.7" fill="#2B2B33"/>
+      <circle cx="37" cy="30.5" r="1.7" fill="#2B2B33"/>
+      <path d="M28.5 35.5q3.5 2 7 0" stroke="#2B2B33" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="av-frontend" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="18" fill="#14B8A6"/>
+      <path d="M9 64c0-12 10-19 23-19s23 7 23 19z" fill="#fff"/>
+      <path d="M26 46q6 5 12 0z" fill="#F3C7A6"/>
+      <rect x="27" y="38" width="10" height="9" rx="4" fill="#E3B08A"/>
+      <circle cx="32" cy="28" r="13" fill="#F3C7A6"/>
+      <g fill="#7C3F2A">
+        <circle cx="22" cy="19" r="6"/><circle cx="29" cy="14.5" r="6"/><circle cx="36" cy="14.5" r="6"/>
+        <circle cx="42.5" cy="19" r="6"/><circle cx="19" cy="26" r="5"/><circle cx="45" cy="26" r="5"/>
+      </g>
+      <path d="M19.5 27c2-5 6-8 12.5-8s10.5 3 12.5 8c-3-2-7-3-12.5-3s-9.5 1-12.5 3z" fill="#7C3F2A"/>
+      <circle cx="27" cy="30.5" r="1.7" fill="#2B2B33"/>
+      <circle cx="37" cy="30.5" r="1.7" fill="#2B2B33"/>
+      <path d="M27.5 35q4.5 3.6 9 0" stroke="#2B2B33" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M55 8l1.4 3.6 3.6 1.4-3.6 1.4L55 18l-1.4-3.6L50 13l3.6-1.4z" fill="#fff"/>
+    </symbol>
+    <symbol id="av-electrical" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="18" fill="#EB5757"/>
+      <path d="M9 64c0-12 10-19 23-19s23 7 23 19z" fill="#FF9F1C"/>
+      <path d="M26 46l6 8 6-8z" fill="#374151"/>
+      <rect x="20" y="51" width="4" height="13" fill="#FFF3B0"/>
+      <rect x="40" y="51" width="4" height="13" fill="#FFF3B0"/>
+      <rect x="27" y="38" width="10" height="9" rx="4" fill="#C98F68"/>
+      <circle cx="32" cy="29" r="13" fill="#EDBE98"/>
+      <path d="M19 27c0-8.5 6-14 13-14s13 5.5 13 14z" fill="#FFD166"/>
+      <rect x="15" y="25" width="34" height="4.5" rx="2.2" fill="#F5B93B"/>
+      <rect x="30" y="13" width="4" height="13" rx="2" fill="#F5B93B"/>
+      <circle cx="27" cy="32" r="1.7" fill="#2B2B33"/>
+      <circle cx="37" cy="32" r="1.7" fill="#2B2B33"/>
+      <path d="M28 37q4 3 8 0" stroke="#2B2B33" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="av-qa" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="18" fill="#6B7280"/>
+      <circle cx="32" cy="11.5" r="5.5" fill="#2B2B33"/>
+      <circle cx="32" cy="27" r="15.5" fill="#2B2B33"/>
+      <path d="M9 64c0-12 10-19 23-19s23 7 23 19z" fill="#fff"/>
+      <path d="M26 46l6 7 6-7z" fill="#E5E7EB"/>
+      <rect x="27" y="38" width="10" height="9" rx="4" fill="#E3B08A"/>
+      <circle cx="32" cy="28" r="13" fill="#F7D3B5"/>
+      <path d="M19 28c0-8.5 6-14 13-14s13 5.5 13 14c-3-3.5-7-5.5-13-5.5s-10 2-13 5.5z" fill="#2B2B33"/>
+      <circle cx="27" cy="30" r="1.7" fill="#2B2B33"/>
+      <circle cx="37" cy="30" r="1.7" fill="#2B2B33"/>
+      <path d="M28 35.5q4 3 8 0" stroke="#2B2B33" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <circle cx="37" cy="30" r="6" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="2"/>
+      <path d="M41.5 34.5l5 5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="app">
+
+  <aside id="sidebar" aria-label="群聊与工作区">
+    <header class="sidebar-head">
+      <div class="brand-row">
+        <button type="button" id="boss-avatar" class="boss-avatar" aria-label="打开我的资料" title="我的资料"></button>
+        <button type="button" id="btn-boss-todos" class="boss-bell" aria-label="我的待办" title="我的待办">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v3.2c0 .7-.3 1.4-.8 1.9l-1.1 1.1c-.5.5-.1 1.3.6 1.3h13.6c.7 0 1.1-.8.6-1.3l-1.1-1.1c-.5-.5-.8-1.2-.8-1.9V8.5A5.5 5.5 0 0 0 12 3Z"
+              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9.5 18.5a2.5 2.5 0 0 0 5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span id="boss-todo-count" class="boss-todo-badge" hidden>0</span>
+        </button>
+        <h1 class="brand">虚拟公司</h1>
+      </div>
+      <button type="button" id="btn-new-group" class="btn btn-primary">+ 建群</button>
+    </header>
+    <div id="group-list" class="group-list" role="list" aria-label="群聊列表"></div>
+    <p class="sidebar-foot muted">一个群 = 一个部门 = 一个工作区</p>
+  </aside>
+
+  <main id="main">
+    <header id="chat-header" class="chat-header">
+      <div class="chat-heading">
+        <h2 id="chat-title" class="chat-title">加载中…</h2>
+        <p id="chat-subtitle" class="chat-subtitle">正在连接公司服务</p>
+      </div>
+      <span id="conn-status" class="conn-status">连接中…</span>
+      <div class="chat-actions" role="group" aria-label="群聊操作">
+        <select id="msg-filter" class="msg-filter" aria-label="消息筛选" title="选择要看哪些消息">
+          <option value="key" selected>重点消息</option>
+          <option value="all">全部消息</option>
+          <option value="pending">待我回应</option>
+          <option value="trace">关键留痕</option>
+        </select>
+        <button type="button" id="btn-pause" class="btn btn-mini btn-ghost" title="暂停/继续调度">暂停</button>
+        <details class="more-menu" id="chat-more">
+          <summary class="btn btn-mini btn-ghost" aria-label="更多群聊操作">更多 ▾</summary>
+          <div class="more-panel" role="menu" aria-label="更多群聊操作">
+            <button type="button" id="btn-export" class="menu-item" title="把本群导出成 Markdown 纪要">导出纪要</button>
+            <button type="button" id="btn-rescan" class="menu-item" title="让 PM 重新扫描项目并更新项目说明.md">扫描项目</button>
+            <button type="button" id="btn-toggle-status" class="menu-item" title="收敛后归档">归档</button>
+            <button type="button" id="btn-theme" class="menu-item"
+              aria-label="切换到深色主题" aria-pressed="false"
+              title="当前是浅色，点一下切到深色">深色</button>
+            <span class="menu-sep" role="separator"></span>
+            <button type="button" id="btn-delete-group" class="menu-item menu-danger" title="删除群聊（不会删工作区文件）">删除群聊</button>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <div id="cto-steps" class="cto-steps" hidden aria-label="CTO 工作步骤"></div>
+
+    <div id="member-strip" class="member-strip" aria-label="成员头像条"></div>
+
+    <div id="hire-bar" class="hire-bar" hidden aria-label="招聘审批"></div>
+
+    <div id="message-list" class="message-list" role="log" aria-label="群聊消息"></div>
+
+    <footer id="composer" class="composer">
+      <div class="composer-row">
+        <button type="button" id="btn-attach" class="btn btn-attach" title="加图片或文档">+</button>
+        <input type="file" id="file-input" multiple hidden
+          accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.docx,.xlsx,.pptx,.md,.txt,.csv" />
+        <textarea id="composer-input" class="composer-input" rows="2"
+          placeholder="用大白话说需求或 bug，例如「登录页在手机上点不动」…"></textarea>
+        <button type="button" id="btn-send" class="btn btn-send">发送</button>
+      </div>
+      <div id="attach-list" class="attach-list" hidden></div>
+      <p id="composer-hint" class="composer-hint">说清楚你要什么就行——不用 @ 任何人，协调人会接单、必要时问你问题、再把任务派给对应部门。</p>
+    </footer>
+  </main>
+
+  <aside id="team-panel" class="team-panel" aria-label="全员在场">
+    <header class="team-head">
+      <div class="team-head-row">
+        <h3 class="team-heading">团队</h3>
+        <div class="team-head-actions">
+          <button type="button" id="btn-tasks" class="btn btn-mini btn-soft" title="看所有任务与状态">任务</button>
+          <button type="button" id="btn-members" class="btn btn-mini btn-ghost" title="拉人进群 / 移出成员">成员</button>
+          <details class="more-menu" id="team-more">
+            <summary class="btn btn-mini btn-ghost" aria-label="更多团队管理">管理 ▾</summary>
+            <div class="more-panel" role="menu" aria-label="更多团队管理">
+              <button type="button" id="btn-pool" class="menu-item" title="打开人才池档案室">人才池</button>
+              <button type="button" id="btn-employees" class="menu-item" title="查看所有员工、任命岗位、裁员">员工名册</button>
+              <button type="button" id="btn-governance" class="menu-item" title="查看评审档案、版本副本、技能与规则">评审档案</button>
+              <button type="button" id="btn-hr" class="menu-item" title="打开人才中心，跟 HR 聊缺人需求">找 HR</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <p id="roster-caption" class="team-roster-caption muted"></p>
+    </header>
+    <div id="team-grid" class="team-grid" role="list" aria-label="七个角色"></div>
+    <section id="queue-panel" class="queue-panel">
+      <div class="queue-head">
+        <span>排队</span>
+        <span id="queue-count" class="muted">0</span>
+        <span id="team-quota" class="team-quota">额度 —</span>
+      </div>
+      <div id="queue-list" class="queue-list"></div>
+    </section>
+    <p class="team-foot muted">点头像看职责、工具与当前状态</p>
+  </aside>
+</div>
+
+<div id="new-group-modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="新建群聊">
+    <h3 class="modal-title">新建群聊 · 绑定工作区</h3>
+    <div class="field">
+      <label for="new-group-title">群聊名称（一个部门 / 一个项目）</label>
+      <input type="text" id="new-group-title" class="field-input" placeholder="例如：储能站监控后台" />
+    </div>
+    <div class="field">
+      <label for="new-group-workspace">工作区文件夹（绝对路径，需在允许的工作区根目录内）</label>
+      <input type="text" id="new-group-workspace" class="field-input" />
+    </div>
+    <div class="field">
+      <label for="new-group-kind">类型</label>
+      <select id="new-group-kind" class="field-input">
+        <option value="project" selected>项目群</option>
+        <option value="temp">临时群</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>进群角色（BOSS 和 CTO 固定进群，其余可勾选）</label>
+      <div id="new-group-roles" class="role-pick"></div>
+    </div>
+    <p class="muted">新建项目群默认启用阶段门禁：立项 / 需求 / 方案设计评审通过并归档后，才允许创建实现任务。</p>
+    <div class="modal-actions">
+      <button type="button" id="btn-close-new-group" class="btn btn-ghost">取消</button>
+      <button type="button" id="btn-create-group" class="btn btn-primary">建群并进人</button>
+    </div>
+  </div>
+</div>
+
+<div id="members-modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="群成员管理">
+    <h3 class="modal-title">群成员管理</h3>
+    <p class="muted">BOSS 和 CTO 固定在群里；正在干活的角色要等这一轮结束才能移出。</p>
+    <div class="field">
+      <label>当前成员</label>
+      <div id="members-current" class="member-manage"></div>
+    </div>
+    <div class="field">
+      <label for="members-add">拉人进群</label>
+      <div class="member-add-row">
+        <select id="members-add" class="field-input"></select>
+        <button type="button" id="btn-member-add" class="btn btn-primary">拉进群</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="btn-close-members" class="btn btn-ghost">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="task-overlay" class="task-overlay" hidden>
+  <div class="task-card" role="dialog" aria-modal="true" aria-label="任务板">
+    <header class="task-head">
+      <h3 class="task-title">任务板</h3>
+      <select id="task-filter" class="field-input task-filter" aria-label="任务范围">
+        <option value="group" selected>当前群</option>
+        <option value="all">全部群</option>
+      </select>
+      <span id="task-count" class="muted">0 个任务</span>
+      <button type="button" id="btn-task-close" class="drawer-close" aria-label="关闭任务板">×</button>
+    </header>
+    <div class="task-body">
+      <div id="task-board" class="task-board"></div>
+      <aside id="task-detail" class="task-detail">
+        <p class="muted">点一个任务，看它的文件、验收与卡点。</p>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div id="talent-overlay" class="talent-overlay" hidden>
+  <div class="talent-card" role="dialog" aria-modal="true" aria-label="人才池">
+    <header class="talent-head">
+    <h3 class="talent-title">人才池 · 档案室</h3>
+      <input type="search" id="talent-search" class="field-input talent-search" placeholder="搜姓名 / 行业 / 专精 / 技能…" />
+      <select id="talent-industry" class="field-input talent-filter" aria-label="按行业筛选">
+        <option value="">全部行业</option>
+      </select>
+      <select id="talent-position" class="field-input talent-filter" aria-label="按岗位筛选">
+        <option value="">全部岗位</option>
+      </select>
+      <select id="talent-status" class="field-input talent-filter" aria-label="按状态筛选">
+        <option value="">全部状态</option>
+        <option value="active">在岗</option>
+        <option value="left">已离职</option>
+        <option value="candidate">招聘未通过</option>
+      </select>
+      <button type="button" id="btn-talent-close" class="drawer-close" aria-label="关闭人才池">×</button>
+    </header>
+    <div class="talent-body">
+      <div id="talent-grid" class="talent-grid" role="list" aria-label="人才列表"></div>
+      <aside id="talent-detail" class="talent-detail">
+        <p class="muted">HR 档案管理：点一个人，查看档案并评估是否保留；在岗员工、已离职员工、招聘未通过的角色卡都归档在这里。</p>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div id="org-overlay" class="talent-overlay org-overlay" hidden>
+  <div class="talent-card org-card" role="dialog" aria-modal="true" aria-label="公司员工">
+    <header class="talent-head">
+      <h3 class="talent-title">公司员工</h3>
+      <div class="org-tabs">
+        <button type="button" id="btn-org-employees" class="org-tab active">员工名册</button>
+        <button type="button" id="btn-org-departments" class="org-tab">组织架构</button>
+      </div>
+      <span id="org-summary" class="muted"></span>
+      <button type="button" id="btn-org-close" class="drawer-close" aria-label="关闭员工界面">×</button>
+    </header>
+    <div id="org-body" class="org-body"></div>
+  </div>
+</div>
+
+<div id="governance-overlay" class="talent-overlay gov-overlay" hidden>
+  <div class="talent-card gov-card" role="dialog" aria-modal="true" aria-label="评审与知识档案">
+    <header class="talent-head">
+      <h3 class="talent-title">评审与知识档案</h3>
+      <div class="org-tabs">
+        <button type="button" id="btn-gov-docs" class="org-tab active">评审文档</button>
+        <button type="button" id="btn-gov-knowledge" class="org-tab">技能规则</button>
+        <button type="button" id="btn-gov-growth" class="org-tab">角色成长</button>
+      </div>
+      <span id="gov-summary" class="muted"></span>
+      <button type="button" id="btn-gov-close" class="drawer-close" aria-label="关闭评审档案">×</button>
+    </header>
+    <div id="gov-body" class="org-body"></div>
+  </div>
+</div>
+
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-card" role="dialog" aria-modal="true" aria-label="角色详情">
+    <button type="button" id="btn-drawer-close" class="drawer-close" aria-label="关闭">×</button>
+    <div class="drawer-top">
+      <div id="drawer-avatar" class="drawer-avatar"></div>
+      <div>
+        <h3 id="drawer-name" class="drawer-name"></h3>
+        <p id="drawer-title" class="drawer-title"></p>
+        <p id="drawer-state" class="drawer-state"></p>
+      </div>
+    </div>
+    <blockquote id="drawer-quote" class="drawer-quote"></blockquote>
+    <div class="drawer-grid">
+      <section class="drawer-section">
+        <h4>负责什么</h4>
+        <ul id="drawer-duties" class="drawer-list"></ul>
+      </section>
+      <section class="drawer-section drawer-rules">
+        <h4>规则</h4>
+        <ul id="drawer-rules" class="drawer-list"></ul>
+      </section>
+      <section class="drawer-section">
+        <h4>能用的工具与技能</h4>
+        <ul id="drawer-tools" class="drawer-list"></ul>
+      </section>
+      <section class="drawer-section">
+        <h4>现在在做什么</h4>
+        <p id="drawer-task" class="drawer-task muted"></p>
+      </section>
+      <section class="drawer-section" id="drawer-model-section">
+        <h4>用的模型</h4>
+        <p class="muted drawer-model-line">
+          <code id="drawer-model"></code>
+          <button type="button" id="btn-change-model" class="btn btn-mini btn-ghost">改模型</button>
+        </p>
+      </section>
+    </div>
+    <div class="drawer-actions">
+      <button type="button" id="btn-run-role" class="btn btn-primary" title="用该角色自己的 DSH 会话执行一条指令">让他说句话</button>
+      <button type="button" id="btn-role-doc" class="btn btn-ghost" title="下载按当前角色卡生成的 Markdown 角色说明">导出角色说明</button>
+      <button type="button" class="btn btn-ghost" disabled title="M3 接入后可用">让他先停</button>
+    </div>
+  </div>
+</div>
+
+<div id="scan-modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="扫描项目">
+    <h3 class="modal-title">要不要先扫一遍项目？</h3>
+    <p class="muted">PM 会先用 CodeMap 生成代码地图，再写 <code>docs/company/项目说明.md</code>。之后的角色读这份说明定位代码，不用每次重扫全仓。</p>
+    <div class="modal-actions">
+      <button type="button" id="btn-scan-yes" class="btn btn-primary">扫描并生成项目说明</button>
+      <button type="button" id="btn-scan-skip" class="btn btn-ghost">先跳过</button>
+    </div>
+  </div>
+</div>
+<div id="timeline-modal" class="modal" hidden>
+  <div class="modal-card timeline-card" role="dialog" aria-modal="true" aria-label="任务时间线">
+    <h3 class="modal-title">任务时间线</h3>
+    <p id="timeline-head" class="muted"></p>
+    <div id="timeline-list" class="timeline-list"></div>
+    <div class="modal-actions">
+      <button type="button" id="btn-export-task" class="btn btn-primary" title="导出这个任务的回放 Markdown">导出该任务</button>
+      <button type="button" id="btn-close-timeline" class="btn btn-ghost">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="todo-modal" class="modal" hidden>
+  <div class="modal-card todo-card" role="dialog" aria-modal="true" aria-label="我的待办">
+    <div class="todo-head">
+      <div>
+        <h3 class="modal-title">我的待办</h3>
+        <p id="todo-count" class="muted"></p>
+      </div>
+      <button type="button" id="btn-todo-close" class="drawer-close" aria-label="关闭待办">×</button>
+    </div>
+    <div class="todo-layout">
+      <div id="todo-list" class="todo-list"></div>
+      <div id="todo-detail" class="todo-detail">
+        <p class="muted">点击一条待办查看详细内容。</p>
+      </div>
+    </div>
+    <div class="todo-reply">
+      <textarea id="todo-reply-input" rows="3" placeholder="其他想法（选填）：可以补充你的答复、条件或不同方案…" disabled></textarea>
+      <button type="button" id="btn-todo-send" class="btn btn-primary" disabled>发送答复</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden aria-live="polite"></div>
+<script src="app.js" defer></script>
+</body>
+</html>

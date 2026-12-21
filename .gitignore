@@ -1,0 +1,38 @@
+# ── local runtime data: never commit ────────────────────────────────
+data/
+.dsh-home/
+.dsh/
+.runtime-logs/
+.tmp/
+.attachments/
+demo-workspace/
+demo-temp/
+demo-workspace-root/
+testtmp/
+
+# ── Python ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ── logs / backups / scratch ────────────────────────────────────────
+*.log
+*.bak
+*.bak-*
+*.orig
+*~
+
+# ── internal working notes & old helper scripts ─────────────────────
+# (kept locally by the author; not part of the public release)
+docs/
+M*.md
+产品设计文档.md
+人才体系-M4-设计.md
+_*
+bootstrap.cmd
+bootstrap_repo.py
+restart.cmd
+restart.ps1
+wire_new_backend.py
+optimize_roles.py
